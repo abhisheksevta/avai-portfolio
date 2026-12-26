@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: '/portfolio/',
     plugins: [
       react(),
       tailwindcss(),
@@ -29,9 +30,7 @@ export default defineConfig(() => {
       },
     ],
     build: {
-      // Express serves /public directly in production (server.ts), so skipping
-      // public/ duplication inside dist/ cuts ~38 MB from the production footprint.
-      copyPublicDir: false,
+      copyPublicDir: true,
       chunkSizeWarningLimit: 900,
       rollupOptions: {
         output: {
