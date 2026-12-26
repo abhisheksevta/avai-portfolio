@@ -39,7 +39,7 @@ const PAGE_LABELS: Record<Exclude<RoutePath, '/' | '/admin' | '/not-found'>, str
 
 function resolveRoutePath(): RoutePath {
   const raw = window.location.pathname.replace(/\/+$/, '') || '/';
-  if (raw === '/' || raw === '/index.html') return '/';
+  if (raw === '/' || raw === '/index.html' || raw === '/home') return '/';
   if (
     raw === '/about' ||
     raw === '/services' ||
