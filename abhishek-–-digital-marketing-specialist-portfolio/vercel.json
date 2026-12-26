@@ -1,6 +1,7 @@
 {
   "rewrites": [
-    { "source": "/portfolio/(.*)", "destination": "/index.html" },
+    { "source": "/portfolio/assets/(.*)", "destination": "/assets/$1" },
+    { "source": "/portfolio/(.*)", "destination": "/$1" },
     { "source": "/portfolio", "destination": "/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
