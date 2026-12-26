@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/portfolio",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/portfolio/assets/(.*)", "destination": "/assets/$1" },
     { "source": "/portfolio/(.*)", "destination": "/$1" },
