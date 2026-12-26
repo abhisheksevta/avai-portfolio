@@ -1,0 +1,461 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Core Security Primitives
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'abhisheksevta12@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    function isOptionalStringList(data, field, maxItems, maxItemLen) {
+      return !(field in data) || (
+        data[field] is list
+        && data[field].size() >= 1
+        && data[field].size() <= maxItems
+        && data[field][0] is string
+        && data[field][0].size() <= maxItemLen
+      );
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidPortfolioProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'mediaType', 'url', 'description',
+          'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'mediaType', 'url', 'thumbnailUrl', 'description',
+          'clientIndustry', 'metricsSummary', 'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.title, 2, 140)
+        && data.category in [
+          'Meta Ads', 'Instagram Reels', 'Video Editing', 'AI Video',
+          'Graphic Designs', 'Carousel Designs', 'Social Media Management',
+          'Website Projects', 'SEO Projects'
+        ]
+        && data.mediaType in [
+          'instagram_embed', 'mp4_video', 'youtube_video', 'image',
+          'website_link', 'social_profile', 'seo_report'
+        ]
+        && isNonEmptyString(data.url, 1, 600)
+        && isOptionalString(data, 'thumbnailUrl', 800)
+        && isNonEmptyString(data.description, 1, 1000)
+        && isOptionalString(data, 'clientIndustry', 120)
+        && isOptionalString(data, 'metricsSummary', 240)
+        && data.featured is bool
+        && data.sortOrder is number
+        && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMetaAdsCase(data) {
+      return data.keys().hasAll([
+          'title', 'industry', 'objective', 'strategy', 'execution',
+          'resultsSummary', 'keyLearnings', 'primaryMetricLabel',
+          'primaryMetricValue', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'industry', 'objective', 'strategy', 'execution',
+          'resultsSummary', 'keyLearnings', 'primaryMetricLabel',
+          'primaryMetricValue', 'costPerResult', 'totalReach', 'totalSpend',
+          'screenshotUrl', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.title, 2, 160)
+        && isNonEmptyString(data.industry, 2, 100)
+        && isNonEmptyString(data.objective, 2, 240)
+        && isNonEmptyString(data.strategy, 2, 1200)
+        && isNonEmptyString(data.execution, 2, 1200)
+        && isNonEmptyString(data.resultsSummary, 2, 800)
+        && isNonEmptyString(data.keyLearnings, 2, 800)
+        && isNonEmptyString(data.primaryMetricLabel, 1, 80)
+        && isNonEmptyString(data.primaryMetricValue, 1, 60)
+        && isOptionalString(data, 'costPerResult', 60)
+        && isOptionalString(data, 'totalReach', 60)
+        && isOptionalString(data, 'totalSpend', 60)
+        && isOptionalString(data, 'screenshotUrl', 800)
+        && data.sortOrder is number
+        && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() >= 1
+        && arr.size() <= maxLen
+        && arr[0] is string
+        && arr[0].size() <= 240;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll([
+          'clientName', 'businessName', 'review', 'rating', 'verified', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'clientName', 'businessName', 'role', 'businessCategory', 'servicesUsed',
+          'websiteUrl', 'socialProfileUrl', 'videoUrl', 'wouldRecommend',
+          'review', 'rating', 'avatarUrl', 'verified', 'featured', 'submissionId',
+          'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.clientName, 2, 100)
+        && isNonEmptyString(data.businessName, 2, 120)
+        && isOptionalString(data, 'role', 100)
+        && isOptionalString(data, 'businessCategory', 100)
+        && isOptionalStringList(data, 'servicesUsed', 10, 80)
+        && isOptionalString(data, 'websiteUrl', 300)
+        && isOptionalString(data, 'socialProfileUrl', 300)
+        && isOptionalString(data, 'videoUrl', 400)
+        && isOptionalBool(data, 'wouldRecommend')
+        && isNonEmptyString(data.review, 10, 1200)
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && isOptionalString(data, 'avatarUrl', 150000)
+        && data.verified is bool
+        && isOptionalBool(data, 'featured')
+        && isOptionalString(data, 'submissionId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReviewSubmission(data) {
+      return data.keys().hasAll([
+          'clientName', 'businessName', 'email', 'servicesUsed', 'rating', 'review',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'clientName', 'businessName', 'email', 'servicesUsed', 'rating', 'review',
+          'role', 'businessCategory', 'websiteUrl', 'socialProfileUrl', 'avatarUrl',
+          'videoUrl', 'wouldRecommend', 'status', 'publishedTestimonialId',
+          'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.clientName, 2, 100)
+        && isNonEmptyString(data.businessName, 2, 120)
+        && isNonEmptyString(data.email, 5, 120)
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && isValidStringList(data.servicesUsed, 10)
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && isNonEmptyString(data.review, 10, 1200)
+        && isOptionalString(data, 'role', 100)
+        && isOptionalString(data, 'businessCategory', 100)
+        && isOptionalString(data, 'websiteUrl', 300)
+        && isOptionalString(data, 'socialProfileUrl', 300)
+        && isOptionalString(data, 'avatarUrl', 150000)
+        && isOptionalString(data, 'videoUrl', 400)
+        && isOptionalBool(data, 'wouldRecommend')
+        && data.status in ['pending', 'approved', 'rejected']
+        && isOptionalString(data, 'publishedTestimonialId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'slug', 'number', 'title', 'shortDescription', 'detailedDescription',
+          'includedItems', 'benefits', 'deliverables', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'number', 'title', 'shortDescription', 'detailedDescription',
+          'includedItems', 'benefits', 'deliverables', 'sortOrder', 'updatedAt'
+        ])
+        && isNonEmptyString(data.slug, 2, 60)
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && isNonEmptyString(data.number, 2, 8)
+        && isNonEmptyString(data.title, 2, 120)
+        && isNonEmptyString(data.shortDescription, 10, 500)
+        && isNonEmptyString(data.detailedDescription, 10, 2000)
+        && isValidStringList(data.includedItems, 16)
+        && isValidStringList(data.benefits, 12)
+        && isValidStringList(data.deliverables, 12)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+          'name', 'title', 'headline', 'intro', 'phone', 'email', 'location', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'title', 'headline', 'intro', 'aboutBio', 'profilePhotoUrl',
+          'phone', 'email', 'location', 'instagramUrl', 'linkedinUrl',
+          'facebookUrl', 'youtubeUrl', 'updatedAt'
+        ])
+        && isNonEmptyString(data.name, 2, 80)
+        && isNonEmptyString(data.title, 2, 140)
+        && isNonEmptyString(data.headline, 4, 160)
+        && isNonEmptyString(data.intro, 10, 1000)
+        && isOptionalString(data, 'aboutBio', 2400)
+        && isOptionalString(data, 'profilePhotoUrl', 150000)
+        && isNonEmptyString(data.phone, 6, 30)
+        && isNonEmptyString(data.email, 5, 120)
+        && isNonEmptyString(data.location, 2, 120)
+        && isOptionalString(data, 'instagramUrl', 300)
+        && isOptionalString(data, 'linkedinUrl', 300)
+        && isOptionalString(data, 'facebookUrl', 300)
+        && isOptionalString(data, 'youtubeUrl', 300)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'phone', 'businessName', 'serviceRequired', 'message', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'phone', 'businessName', 'serviceRequired', 'budget', 'message', 'status', 'createdAt'
+        ])
+        && isNonEmptyString(data.name, 2, 100)
+        && isNonEmptyString(data.email, 5, 120)
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && isNonEmptyString(data.phone, 6, 30)
+        && isNonEmptyString(data.businessName, 1, 120)
+        && isNonEmptyString(data.serviceRequired, 2, 100)
+        && isOptionalString(data, 'budget', 80)
+        && isNonEmptyString(data.message, 10, 2000)
+        && data.status in ['new', 'contacted', 'qualified', 'archived']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && isNonEmptyString(data.email, 5, 120)
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidIndustryCategory(data) {
+      return data.keys().hasAll([
+          'title', 'description', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'description', 'iconKey', 'logoUrl', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.title, 2, 120)
+        && isNonEmptyString(data.description, 10, 600)
+        && data.iconKey in [
+          'vastu', 'astrology', 'immigration', 'education',
+          'wellness', 'cafe', 'real_estate', 'other',
+          'briefcase', 'globe', 'heart', 'building'
+        ]
+        && isOptionalString(data, 'logoUrl', 150000)
+        && data.sortOrder is number
+        && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Match Blocks
+    // =========================================================================
+
+    match /portfolio_projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isValidId(projectId)
+        && isValidPortfolioProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(projectId)
+        && isValidPortfolioProject(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'mediaType', 'url', 'thumbnailUrl', 'description',
+          'clientIndustry', 'metricsSummary', 'featured', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    match /meta_ads_cases/{caseId} {
+      allow get: if isValidId(caseId);
+      allow list: if true;
+      allow create: if isValidId(caseId)
+        && isValidMetaAdsCase(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(caseId)
+        && isValidMetaAdsCase(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'industry', 'objective', 'strategy', 'execution',
+          'resultsSummary', 'keyLearnings', 'primaryMetricLabel',
+          'primaryMetricValue', 'costPerResult', 'totalReach', 'totalSpend',
+          'screenshotUrl', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(caseId) && isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId);
+      allow list: if true;
+      allow create: if isValidId(testimonialId)
+        && isValidTestimonial(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(testimonialId)
+        && isValidTestimonial(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'clientName', 'businessName', 'role', 'businessCategory', 'servicesUsed',
+          'websiteUrl', 'socialProfileUrl', 'videoUrl', 'wouldRecommend',
+          'review', 'rating', 'avatarUrl', 'verified', 'featured', 'submissionId', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    // PII-Protected Client Review Moderation Queue
+    match /review_submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(submissionId)
+        && isValidReviewSubmission(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(submissionId)
+        && isValidReviewSubmission(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'publishedTestimonialId', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(submissionId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'number', 'title', 'shortDescription', 'detailedDescription',
+          'includedItems', 'benefits', 'deliverables', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /industries/{industryId} {
+      allow get: if isValidId(industryId);
+      allow list: if true;
+      allow create: if isValidId(industryId)
+        && isValidIndustryCategory(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(industryId)
+        && isValidIndustryCategory(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'iconKey', 'logoUrl', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(industryId) && isAdmin();
+    }
+
+    match /site_settings/{docId} {
+      allow get: if isValidId(docId) && docId == 'profile';
+      allow create: if isValidId(docId)
+        && docId == 'profile'
+        && isValidSiteProfile(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(docId)
+        && docId == 'profile'
+        && isValidSiteProfile(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'title', 'headline', 'intro', 'aboutBio', 'profilePhotoUrl',
+          'phone', 'email', 'location', 'instagramUrl', 'linkedinUrl',
+          'facebookUrl', 'youtubeUrl', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // PII-Protected Consultation Inquiries
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && isAdmin();
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isAdmin();
+      allow create: if isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}

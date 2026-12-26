@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "PortfolioProject": {
+      "title": "Portfolio Project",
+      "description": "A showcase project item displayed in the dynamic portfolio gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Meta Ads",
+            "Instagram Reels",
+            "Video Editing",
+            "AI Video",
+            "Graphic Designs",
+            "Carousel Designs",
+            "Social Media Management",
+            "Website Projects",
+            "SEO Projects"
+          ]
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": [
+            "instagram_embed",
+            "mp4_video",
+            "youtube_video",
+            "image",
+            "website_link",
+            "social_profile",
+            "seo_report"
+          ]
+        },
+        "url": { "type": "string", "maxLength": 600 },
+        "thumbnailUrl": { "type": "string", "maxLength": 800 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "clientIndustry": { "type": "string", "maxLength": 120 },
+        "metricsSummary": { "type": "string", "maxLength": 240 },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "mediaType", "url", "description", "featured", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "MetaAdsCaseStudy": {
+      "title": "Meta Ads Case Study",
+      "description": "Verified Meta Ads campaign case study and metrics.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "industry": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "objective": { "type": "string", "maxLength": 240 },
+        "strategy": { "type": "string", "maxLength": 1200 },
+        "execution": { "type": "string", "maxLength": 1200 },
+        "resultsSummary": { "type": "string", "maxLength": 800 },
+        "keyLearnings": { "type": "string", "maxLength": 800 },
+        "primaryMetricLabel": { "type": "string", "maxLength": 80 },
+        "primaryMetricValue": { "type": "string", "maxLength": 60 },
+        "costPerResult": { "type": "string", "maxLength": 60 },
+        "totalReach": { "type": "string", "maxLength": 60 },
+        "totalSpend": { "type": "string", "maxLength": 60 },
+        "screenshotUrl": { "type": "string", "maxLength": 800 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "industry",
+        "objective",
+        "strategy",
+        "execution",
+        "resultsSummary",
+        "keyLearnings",
+        "primaryMetricLabel",
+        "primaryMetricValue",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Client Testimonial",
+      "description": "Published verified client review displayed publicly without exposing private submitter email.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 100 },
+        "businessCategory": { "type": "string", "maxLength": 100 },
+        "servicesUsed": { "type": "array", "maxLength": 10 },
+        "websiteUrl": { "type": "string", "maxLength": 300 },
+        "socialProfileUrl": { "type": "string", "maxLength": 300 },
+        "videoUrl": { "type": "string", "maxLength": 400 },
+        "wouldRecommend": { "type": "boolean" },
+        "review": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "rating": { "type": "number" },
+        "avatarUrl": { "type": "string", "maxLength": 150000 },
+        "verified": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "submissionId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "businessName", "review", "rating", "verified", "createdAt", "updatedAt"]
+    },
+    "ReviewSubmission": {
+      "title": "Client Review Submission",
+      "description": "Moderated client review submission queue with PII-protected email accessible only to Admin.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "servicesUsed": { "type": "array", "maxLength": 10 },
+        "rating": { "type": "number" },
+        "review": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "role": { "type": "string", "maxLength": 100 },
+        "businessCategory": { "type": "string", "maxLength": 100 },
+        "websiteUrl": { "type": "string", "maxLength": 300 },
+        "socialProfileUrl": { "type": "string", "maxLength": 300 },
+        "avatarUrl": { "type": "string", "maxLength": 150000 },
+        "videoUrl": { "type": "string", "maxLength": 400 },
+        "wouldRecommend": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "publishedTestimonialId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "businessName", "email", "servicesUsed", "rating", "review", "status", "createdAt", "updatedAt"]
+    },
+    "ServiceItem": {
+      "title": "Service Offering",
+      "description": "Digital marketing service offered by Abhishek.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "pattern": "^[a-z0-9-]+$", "maxLength": 60 },
+        "number": { "type": "string", "maxLength": 8 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "shortDescription": { "type": "string", "maxLength": 500 },
+        "detailedDescription": { "type": "string", "maxLength": 2000 },
+        "includedItems": { "type": "array", "maxLength": 16 },
+        "benefits": { "type": "array", "maxLength": 12 },
+        "deliverables": { "type": "array", "maxLength": 12 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "number", "title", "shortDescription", "detailedDescription", "includedItems", "benefits", "deliverables", "sortOrder", "updatedAt"]
+    },
+    "SiteProfile": {
+      "title": "Site Profile Settings",
+      "description": "Editable brand profile and public contact details for Abhishek.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 140 },
+        "headline": { "type": "string", "maxLength": 160 },
+        "intro": { "type": "string", "maxLength": 1000 },
+        "aboutBio": { "type": "string", "maxLength": 2400 },
+        "profilePhotoUrl": { "type": "string", "maxLength": 150000 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "location": { "type": "string", "maxLength": 120 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "title", "headline", "intro", "phone", "email", "location", "updatedAt"]
+    },
+    "ConsultationInquiry": {
+      "title": "Consultation Inquiry",
+      "description": "Lead submission from prospective Indian or international clients.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "serviceRequired": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "budget": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "phone", "businessName", "serviceRequired", "message", "status", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "Admin Registry Entry",
+      "description": "Authorized admin UID registry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "IndustryCategory": {
+      "title": "Industry Category",
+      "description": "Business category or industry sector that Abhishek has experience working with.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "iconKey": {
+          "type": "string",
+          "enum": [
+            "vastu",
+            "astrology",
+            "immigration",
+            "education",
+            "wellness",
+            "cafe",
+            "real_estate",
+            "other",
+            "briefcase",
+            "globe",
+            "heart",
+            "building"
+          ]
+        },
+        "logoUrl": { "type": "string", "maxLength": 150000 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "iconKey", "sortOrder", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/portfolio_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Public portfolio showcase projects managed by admin."
+    },
+    "/meta_ads_cases/{caseId}": {
+      "schema": { "$ref": "#/entities/MetaAdsCaseStudy" },
+      "description": "Public Meta Ads case studies managed by admin."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Verified client testimonials published publicly without private email."
+    },
+    "/review_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/ReviewSubmission" },
+      "description": "Publicly submitted client reviews awaiting admin moderation (PII-protected)."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Editable service offerings managed by admin."
+    },
+    "/site_settings/{docId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Public brand profile settings managed by admin."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ConsultationInquiry" },
+      "description": "Private client consultation leads submitted publicly and read only by admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin authorization registry."
+    },
+    "/industries/{industryId}": {
+      "schema": { "$ref": "#/entities/IndustryCategory" },
+      "description": "Public industries and business categories managed by admin."
+    }
+  }
+}
